@@ -2,8 +2,8 @@
 try {
     chrome.devtools.panels.create(
         'API Redirector',
-        'icons/icon16.png',
-        'devtools-panel.html',
+        'assets/icons/icon16.png',
+        'src/devtools/devtools-panel.html',
         function(panel) {
             console.log('API Redirector DevTools panel created successfully');
             

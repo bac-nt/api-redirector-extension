@@ -6,7 +6,7 @@ It helps teams switch API targets without changing frontend source code, inspect
 
 Keywords: extension, api redirect, devtools, cors, api testing, qa debugging, request rewrite, local api proxy.
 
-![Mô tả ảnh](./icons/image.png "API Redirector")
+![Mô tả ảnh](./assets/image/1.jpg "API Redirector")
 
 ## Why This Project
 - Speed up local/staging API switching.
