@@ -134,9 +134,6 @@ This repository includes free automated checks on push/PR:
 Workflow file:
 - `.github/workflows/security-scan.yml`
 
-Dependabot configuration for GitHub Actions updates:
-- `.github/dependabot.yml`
-
 ## Development
 No build step is required.
 
@@ -157,7 +154,6 @@ Project structure:
 |- devtools-panel.css
 |- icons/
 |- .github/workflows/security-scan.yml
-|- .github/dependabot.yml
 ```
 
 ## Contributing

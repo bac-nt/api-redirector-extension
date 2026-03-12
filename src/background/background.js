@@ -1113,7 +1113,7 @@ function normalizePathPatternForFilter(pathPattern = '/*') {
   if (!normalized.startsWith('/')) {
     normalized = `/${normalized}`;
   }
-  normalized = normalized.replace(/\*/g, '*');
+  normalized = normalized.replace(/\*+/g, '*');
   if (!normalized.endsWith('*')) {
     normalized = `${normalized}*`;
   }
