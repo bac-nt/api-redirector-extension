@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Redirector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup-body">
+  <div id="status" class="status hidden"></div>
+  <div class="app-shell">
+    <header class="app-header top-bar">
+      <div class="app-header-main">
+        <div class="brand">
+          <div class="brand-icon">
+            <img src="icons/icon48.png" alt="API Redirector logo">
+          </div>
+          <div class="brand-copy">
+            <span class="brand-overline">Live redirect control</span>
+            <h1>API Redirector</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label class="toggle master-toggle" id="extensionToggleWrapper">
+            <div class="toggle-copy">
+              <span class="toggle-label">Master Enable</span>
+              <span class="toggle-text" id="extensionStateText">ON</span>
+            </div>
+            <input type="checkbox" id="extensionToggle">
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+      <nav class="tab-bar nav-tabs">
+        <button class="tab-btn active" data-tab="overview">Overview</button>
+        <button class="tab-btn" data-tab="rules">Rules</button>
+        <button class="tab-btn" data-tab="activity">Activity</button>
+        <button class="tab-btn" data-tab="settings">Settings</button>
+      </nav>
+    </header>
+
+    <main class="tab-panels">
+      <section class="tab-content" data-content="overview">
+        <section class="panel overview-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Status Summary</span>
+              <h2>Quick look at redirect health</h2>
+            </div>
+            <span class="badge live">Live</span>
+          </div>
+          <div class="stats-bar">
+            <button class="stat-card" type="button" data-filter="total">
+              <div class="stat-meta">
+                <span class="stat-label">Total</span>
+              </div>
+              <span class="stat-value" id="statsTotal">0</span>
+            </button>
+            <button class="stat-card" type="button" data-filter="success">
+              <div class="stat-meta">
+                <span class="stat-label">Successful</span>
+              </div>
+              <span class="stat-value success" id="statsSuccess">0</span>
+            </button>
+            <button class="stat-card" type="button" data-filter="failed">
+              <div class="stat-meta">
+                <span class="stat-label">Failed</span>
+              </div>
+              <span class="stat-value danger" id="statsFailed">0</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel current-site-panel">
+          <div class="current-site-header">
+            <div class="current-site-summary">
+              <span class="panel-label">Current site</span>
+              <h2 class="panel-title" id="currentHostname">Loading...</h2>
+              <p class="panel-helper">Enable redirect rules for this tab.</p>
+            </div>
+            <div class="current-site-toggle">
+              <span class="panel-toggle-label">Redirect rules</span>
+              <label class="switch">
+                <input type="checkbox" id="currentSiteToggle">
+                <span class="switch-track">
+                  <span class="switch-thumb"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel site-lists-panel">
+          <div class="site-lists-grid">
+            <div class="site-card">
+              <div class="site-card-header">
+                <div class="site-card-title">
+                  <h4>Current enabled rules</h4>
+                  <span class="site-card-count" id="totalRulesCount">0 rules</span>
+                </div>
+                <button id="clearAllRules" class="ghost-button small danger" type="button">Clear all</button>
+              </div>
+              <div id="currentSiteRules" class="pill-list"></div>
+            </div>
+            <div class="site-card">
+              <div class="site-card-header">
+                <div class="site-card-title">
+                  <h4>Active sites</h4>
+                  <span class="site-card-count" id="totalSitesCount">0 sites</span>
+                </div>
+                <button id="clearAllSites" class="ghost-button small danger" type="button">Clear all</button>
+              </div>
+              <div id="enabledSitesList" class="pill-list"></div>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <section class="tab-content hidden" data-content="rules">
+        <div class="toolbar">
+          <div class="toolbar-copy">
+            <h3>Rules</h3>
+            <p>Manage, edit, and keep your rule set in sync.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="addRule" class="primary-button button-with-icon" type="button">
+              <span class="button-icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M9.167 4.167a.833.833 0 0 1 1.666 0V9.167h5a.833.833 0 1 1 0 1.666h-5v5a.833.833 0 1 1-1.666 0v-5h-5a.833.833 0 1 1 0-1.666h5z" />
+                </svg>
+              </span>
+              <span>New Rule</span>
+            </button>
+            <button id="rulesImportExport" class="secondary-button button-with-icon" type="button">
+              <span class="button-icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M9.167 3.333h1.666v6.25l2.009-2.009a.833.833 0 0 1 1.178 1.178l-3.75 3.75a.833.833 0 0 1-1.178 0l-3.75-3.75a.833.833 0 1 1 1.178-1.178L9.167 9.583V3.333zM4.167 15h11.666a.833.833 0 0 1 0 1.667H4.167a.833.833 0 0 1 0-1.667z" />
+                </svg>
+              </span>
+              <span>Import / Export</span>
+            </button>
+          </div>
+        </div>
+        <div id="rulesContainer" class="rule-list"></div>
+      </section>
+
+      <section class="tab-content hidden" data-content="activity">
+        <div id="redirectLogPanel" class="activity-panel">
+          <div class="activity-header">
+            <h2 id="logModalTitle" class="activity-title">Redirect Activity</h2>
+            <button id="clearLog" class="ghost-button small danger" type="button">Clear Log</button>
+          </div>
+          <div class="activity-metrics" id="activityFilters">
+            <button class="filter-chip metric-card active" data-filter="total" type="button">
+              <span class="metric-label">Total</span>
+              <span class="metric-value" id="activityTotalValue">0</span>
+            </button>
+            <button class="filter-chip metric-card success-chip" data-filter="success" type="button">
+              <span class="metric-label">Successful</span>
+              <span class="metric-value" id="activitySuccessValue">0</span>
+            </button>
+            <button class="filter-chip metric-card failed-chip" data-filter="failed" type="button">
+              <span class="metric-label">Failed</span>
+              <span class="metric-value" id="activityFailedValue">0</span>
+            </button>
+          </div>
+          <div id="logList" class="log-list"></div>
+          <div class="activity-footnote">Auto-scroll keeps recent redirects in view. Showing up to 50 locally stored attempts.</div>
+        </div>
+      </section>
+
+      <section class="tab-content hidden" data-content="settings">
+        <div class="settings-grid">
+          <div class="setting-card collapsible collapsed">
+            <div class="setting-main">
+              <button class="setting-icon setting-toggle-button" type="button" aria-expanded="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 2.5c1.84 0 3.333 1.493 3.333 3.333v.87A4.58 4.58 0 0 1 15.417 9v3.333L16.25 13.75v1.25H3.75v-1.25l.833-.417V9c0-1.42.72-2.75 1.917-3.297v-.87A3.333 3.333 0 0 1 10 2.5zm0 13.333a2.083 2.083 0 0 0 1.962-1.25H8.038A2.083 2.083 0 0 0 10 15.833z" />
+                </svg>
+              </button>
+              <div class="setting-copy">
+                <h4>Show notifications</h4>
+                <p>Display toast messages when site toggles change.</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showNotifications" checked>
+              <span class="switch-track">
+                <span class="switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <div class="setting-card collapsible collapsed">
+            <div class="setting-main">
+              <button class="setting-icon setting-toggle-button" type="button" aria-expanded="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5.833 4.167h8.334a2.5 2.5 0 0 1 2.5 2.5v6.666a2.5 2.5 0 0 1-2.5 2.5H5.833a2.5 2.5 0 0 1-2.5-2.5V6.667a2.5 2.5 0 0 1 2.5-2.5zm0 1.666a.833.833 0 0 0-.833.834v6.666c0 .46.373.834.833.834h8.334c.46 0 .833-.373.833-.834V6.667a.833.833 0 0 0-.833-.834H5.833zm4.167 1.667a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 1.667a.833.833 0 1 0 0 1.666.833.833 0 0 0 0-1.666z" />
+                </svg>
+              </button>
+              <div class="setting-copy">
+                <h4>Show floating button</h4>
+                <p>Display a quick toggle overlay on enabled pages.</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showFloatingButton" checked>
+              <span class="switch-track">
+                <span class="switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <div class="setting-card collapsible collapsed">
+            <div class="setting-main">
+              <button class="setting-icon setting-toggle-button" type="button" aria-expanded="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 3.75A.833.833 0 0 1 5.833 2.5h8.334a.833.833 0 0 1 .833.833V15h.833a.833.833 0 0 1 0 1.667H4.167A.833.833 0 1 1 4.167 15H5V3.75zm1.667.417V15h2.5V4.167h-2.5zm4.167 0V15h2.5V4.167h-2.5z" />
+                </svg>
+              </button>
+              <div class="setting-copy">
+                <h4>Collect statistics</h4>
+                <p>Track redirect success and failure rates locally.</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="collectStats" checked>
+              <span class="switch-track">
+                <span class="switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <div class="setting-card collapsible collapsed">
+            <div class="setting-main">
+              <button class="setting-icon setting-toggle-button" type="button" aria-expanded="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zm0 1.667a5.833 5.833 0 1 0 0 11.666 5.833 5.833 0 0 0 0-11.666zm-.833 2.5h1.666v3.333h2.5v1.667H9.167V6.667z" />
+                </svg>
+              </button>
+              <div class="setting-copy">
+                <h4>Debug Network Mode</h4>
+                <p>Force direct redirects so requests stay visible in the browser Network tab.</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="debugNetworkMode">
+              <span class="switch-track">
+                <span class="switch-thumb"></span>
+              </span>
+            </label>
+          </div>
+          <div class="setting-card reset-card collapsible collapsed">
+            <div class="setting-main">
+              <button class="setting-icon setting-toggle-button" type="button" aria-expanded="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M7.5 3.333h5l.417-1.25a.833.833 0 0 1 .79-.583h1.46a.833.833 0 1 1 0 1.667H15.2l-1.875 5.625v6.542a1.667 1.667 0 0 1-1.667 1.666H8.333a1.667 1.667 0 0 1-1.667-1.666V9.792L4.792 3.75H3.333a.833.833 0 0 1 0-1.667h1.46a.833.833 0 0 1 .79.583l.417 1.25zm.208 1.667 1.125 3.375h2.334L12.291 5H7.708z" />
+                </svg>
+              </button>
+              <div class="setting-copy">
+                <h4>Reset all data</h4>
+                <p>Remove saved rules, enabled sites, and statistics.</p>
+              </div>
+            </div>
+            <button id="resetAll" class="ghost-button small danger" type="button">Reset</button>
+          </div>
+          <div class="setting-card column about-card">
+            <div class="setting-main">
+              <span class="setting-icon">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 3.333a6.667 6.667 0 1 1 0 13.334 6.667 6.667 0 0 1 0-13.334zm0 1.667a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.083a.833.833 0 1 1 0 1.667.833.833 0 0 1 0-1.667zm0 2.917a.833.833 0 0 1 .833.833v3.333a.833.833 0 1 1-1.666 0v-3.333a.833.833 0 0 1 .833-.833z" />
+                </svg>
+              </span>
+              <div class="setting-copy">
+                <h4>About API Redirector</h4>
+                <p>Version 2.0 - crafted for API debugging and QA workflows.</p>
+              </div>
+            </div>
+            <div class="about-details">
+              <span>Built with care by BACNT.</span>
+              <span>Settings sync across Chrome profiles.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="ruleEditorModal" class="modal hidden">
+    <div class="modal-dialog wide">
+      <div class="modal-header rule-modal-header">
+        <div class="rule-modal-title">
+          <h3 id="ruleModalTitle">New rule</h3>
+        </div>
+        <div class="rule-header-actions">
+          <span id="ruleEnabledCaption" class="rule-toggle-label">ENABLED</span>
+          <label class="switch">
+            <input type="checkbox" id="ruleEnabledInput" checked>
+            <span class="switch-track">
+              <span class="switch-thumb"></span>
+            </span>
+          </label>
+          <button id="closeRuleModal" class="ghost-button small close-pill" type="button">Close</button>
+        </div>
+      </div>
+      <form id="ruleForm" class="rule-modal-form">
+        <div class="rule-modal-body">
+          <div class="modal-section">
+            <label for="ruleNameInput">Rule name</label>
+            <input type="text" id="ruleNameInput" placeholder="My redirect rule">
+          </div>
+          <div class="rule-grid">
+            <div class="rule-section">
+              <h4>Source (match)</h4>
+              <div class="input-group">
+                <label for="ruleSourceProtocol">Protocol</label>
+                <select id="ruleSourceProtocol">
+                  <option value="https">https</option>
+                  <option value="http">http</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="ruleSourceDomain">Domain</label>
+                <input type="text" id="ruleSourceDomain" placeholder="source-api.com">
+              </div>
+              <div class="input-group">
+                <label for="ruleSourcePort">Port (optional)</label>
+                <input type="text" id="ruleSourcePort" placeholder="443">
+              </div>
+              <div class="input-group">
+                <label for="ruleSourcePath">Path pattern</label>
+                <input type="text" id="ruleSourcePath" placeholder="/api/*">
+              </div>
+            </div>
+            <div class="rule-section">
+              <h4>Target (redirect)</h4>
+              <div class="input-group">
+                <label for="ruleTargetProtocol">Protocol</label>
+                <select id="ruleTargetProtocol">
+                  <option value="https">https</option>
+                  <option value="http">http</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="ruleTargetDomain">Domain</label>
+                <input type="text" id="ruleTargetDomain" placeholder="target-api.com">
+              </div>
+              <div class="input-group">
+                <label for="ruleTargetPort">Port (optional)</label>
+                <input type="text" id="ruleTargetPort" placeholder="8080">
+              </div>
+              <div class="input-group">
+                <label for="ruleTargetPath">Path pattern</label>
+                <input type="text" id="ruleTargetPath" placeholder="/v1/*">
+              </div>
+            </div>
+          </div>
+          <div class="rule-options">
+            <div class="rule-option">
+              <div class="rule-option-text">
+                <div class="rule-option-title">Auto bypass CORS</div>
+                <div class="rule-option-description">
+                  Injects permissive CORS headers for requests redirected by this rule. Disable only if your target API already handles CORS.
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="ruleAutoBypassCors" checked>
+                <span class="switch-track">
+                  <span class="switch-thumb"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="rule-modal-footer">
+          <button id="ruleModalSave" class="primary-button block" type="button">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="importExportModal" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Import / Export rules</h3>
+        <button id="closeModal" class="ghost-button small cancel" type="button">Close</button>
+      </div>
+      <div class="modal-section">
+        <label for="exportData">Export rules</label>
+        <textarea id="exportData" readonly></textarea>
+        <button id="copyExport" class="secondary-button block" type="button">Copy to clipboard</button>
+      </div>
+      <div class="divider">
+        <span>or</span>
+      </div>
+      <div class="modal-section">
+        <label for="importData">Import rules</label>
+        <textarea id="importData" placeholder='[{"name":"My rule", ...}]'></textarea>
+        <button id="doImport" class="primary-button block" type="button">Import rules</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

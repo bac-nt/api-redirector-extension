@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Redirector Panel</title>
+    <link rel="stylesheet" href="devtools-panel.css">
+</head>
+<body>
+    <div class="panel-container">
+        <header class="panel-header">
+            <div class="header-title">
+                <h1>API Redirector</h1>
+                <span class="status-badge" id="statusBadge">Monitoring</span>
+            </div>
+            <div class="header-controls">
+                <button id="clearRequests" class="btn btn-secondary">Clear</button>
+                <button id="refreshRequests" class="btn btn-primary">Refresh</button>
+            </div>
+        </header>
+
+        <div class="panel-content">
+            <div class="sidebar">
+                <div class="filter-section">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label class="filter-item">
+                            <input type="checkbox" id="filterAll" checked>
+                            <span>All Requests</span>
+                            <span class="count" id="countAll">0</span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filterSuccess" checked>
+                            <span>Success</span>
+                            <span class="count success" id="countSuccess">0</span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filterFailed" checked>
+                            <span>Failed</span>
+                            <span class="count error" id="countFailed">0</span>
+                        </label>
+                        <label class="filter-item">
+                            <input type="checkbox" id="filterPending" checked>
+                            <span>Pending</span>
+                            <span class="count pending" id="countPending">0</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="search-section">
+                    <h3>Search</h3>
+                    <input type="text" id="searchInput" placeholder="Filter by URL, method...">
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="request-list" id="requestList">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">*</div>
+                        <h3>No Redirected Requests</h3>
+                        <p>Requests redirected by API Redirector will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="request-details" id="requestDetails">
+                    <div class="details-empty">
+                        <h3>Select a request</h3>
+                        <p>Choose a request from the list to view details.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="devtools-panel.js"></script>
+</body>
+</html>
