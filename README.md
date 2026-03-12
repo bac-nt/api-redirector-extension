@@ -145,17 +145,18 @@ Project structure:
 ```text
 .
 |- manifest.json
-|- background.js
-|- content.js
-|- popup.html
-|- popup.js
-|- popup.css
-|- devtools.html
-|- devtools.js
-|- devtools-panel.html
-|- devtools-panel.js
-|- devtools-panel.css
-|- icons/
+|- src/
+|  |- background/background.js
+|  |- content/content.js
+|  |- popup/popup.html
+|  |- popup/popup.js
+|  |- popup/popup.css
+|  |- devtools/devtools.html
+|  |- devtools/devtools.js
+|  |- devtools/devtools-panel.html
+|  |- devtools/devtools-panel.js
+|  |- devtools/devtools-panel.css
+|- assets/icons/
 |- .github/workflows/security-scan.yml
 |- .github/dependabot.yml
 ```
