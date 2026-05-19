@@ -1299,12 +1299,6 @@ async function proxyHttpRequest(payload = {}) {
   try {
     const response = await fetch(url, fetchOptions);
     
-    // Check if response is ok
-    if (!response.ok) {
-      trackProxyRequestFailure(tracking || {}, `HTTP ${response.status}: ${response.statusText}`);
-      console.warn('[ProxyHttpRequest] Response not OK:', { status: response.status, statusText: response.statusText, url });
-    }
-    
     const responseBody = await response.text();
     
     // Capture response headers for tracking

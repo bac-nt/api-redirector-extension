@@ -569,19 +569,31 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        list.innerHTML = requests.map(req => `
+        list.innerHTML = requests.map(req => {
+            // Determine status color based on HTTP status code
+            let statusClass = 'status-success';
+            if (req.code) {
+                if (req.code >= 500) {
+                    statusClass = 'status-error';
+                } else if (req.code >= 400) {
+                    statusClass = 'status-warning';
+                }
+            }
+            
+            return `
             <div class="request-item" data-id="${req.id}">
                 <div class="request-main">
                     <div class="request-method ${req.method.toLowerCase()}">${escapeHtml(req.method)}</div>
                     <div class="request-url" title="${escapeAttribute(req.source)}">${escapeHtml(truncateText(req.source, 40))}</div>
-                    <div class="request-status ${req.status}">${req.code || req.status}</div>
+                    <div class="request-status ${statusClass}">${req.code || req.status}</div>
                     <div class="request-time">${escapeHtml(req.time)}</div>
                 </div>
                 <div class="request-meta">
                     <span title="${escapeAttribute(req.target)}">-> ${escapeHtml(truncateText(req.target, 40))}</span>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
         
         // Add event listeners after creating HTML
         list.querySelectorAll('.request-item').forEach(item => {

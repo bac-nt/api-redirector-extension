@@ -631,6 +631,24 @@ body {
     border-color: rgba(245, 158, 11, 0.4);
 }
 
+.request-status.status-error {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.request-status.status-warning {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+.request-status.status-success {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+    border-color: rgba(34, 197, 94, 0.4);
+}
+
 .request-time {
     font-size: 10px;
     color: var(--text-secondary);
